@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,600;0,700;0,800;1,800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block');
+
+@theme {
+  --font-sans: 'Be Vietnam Pro', 'Inter', sans-serif;
+  --font-headline: 'Plus Jakarta Sans', sans-serif;
+  --color-primary: #006976;
+  --color-primary-dim: #005c68;
+  --color-primary-container: #5fe0f6;
+  --color-on-primary-container: #004d57;
+  --color-on-primary: #edfcff;
+  --color-surface: #f6faf8;
+  --color-background: #f6faf8;
+  --color-on-background: #2a3433;
+  --color-on-surface: #2a3433;
+  --color-surface-container-low: #eef5f3;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-high: #e1eae8;
+  --color-surface-container-highest: #d9e5e2;
+  --color-on-surface-variant: #56615f;
+  --color-outline: #727d7b;
+  --color-outline-variant: #a9b4b2;
+  --color-secondary-container: #cce8e4;
+  --color-on-secondary-container: #3d5653;
+  --color-error-container: #fa746f;
+  --color-on-error-container: #6e0a12;
+}
+
+/* Material symbols utility classes */
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-color: #f6faf8;
+  color: #2a3433;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3, h4, .font-headline {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Hide scrollbars for chrome, safari and opera */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbars for ie, edge and firefox */
+.no-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}

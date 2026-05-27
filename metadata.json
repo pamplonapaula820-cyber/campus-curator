@@ -1,0 +1,8 @@
+{
+  "name": "Remix: 校园寻物 - Campus Curator",
+  "description": "在校学生的失物招领与互助服务平台，支持失物寻找、招领发布、寻物积分以及同学间的私信沟通，帮助每一件遗失的物品重回主人身边。",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

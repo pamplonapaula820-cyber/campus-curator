@@ -1,0 +1,59 @@
+import { useState, useEffect } from 'react';
+import { supabase } from '../lib/supabase';
+
+export function useChats(currentUserId: string | null) {
+  const [chats, setChats] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (!currentUserId) return;
+
+    fetchChats();
+
+    // 实时监听新消息
+    const channel = supabase
+      .channel('messages_realtime')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => {
+        fetchChats(); // 新消息到来时刷新会话列表
+      })
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
+  }, [currentUserId]);
+
+  const fetchChats = async () => {
+    if (!currentUserId) return;
+
+    const { data } = await supabase
+      .from('chats')
+      .select(`
+        *,
+        user_a_profile:profiles!chats_user_a_fkey(id, display_name, avatar_url),
+        user_b_profile:profiles!chats_user_b_fkey(id, display_name, avatar_url),
+        messages(id, text, created_at, sender_id)
+      `)
+      .or(`user_a.eq.${currentUserId},user_b.eq.${currentUserId}`)
+      .order('last_message_time', { ascending: false });
+
+    if (data) setChats(data);
+  };
+
+  const sendMessage = async (chatId: string, text: string) => {
+    if (!currentUserId) return;
+
+    const { error } = await supabase.from('messages').insert({
+      chat_id: chatId,
+      sender_id: currentUserId,
+      text,
+    });
+
+    if (!error) {
+      // 更新 chat 最后消息
+      await supabase.from('chats').update({
+        last_message: text,
+        last_message_time: new Date().toISOString(),
+      }).eq('id', chatId);
+    }
+  };
+
+  return { chats, sendMessage, refetch: fetchChats };
+}

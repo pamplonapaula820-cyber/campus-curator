@@ -1,0 +1,17 @@
+{
+  "rewrites": [
+    { "source": "/api/auth/login", "destination": "/api/auth/login" },
+    { "source": "/api/auth/register", "destination": "/api/auth/register" },
+    { "source": "/api/items", "destination": "/api/items/index" },
+    { "source": "/api/items/:id/return", "destination": "/api/items/return?id=:id" },
+    { "source": "/api/chats", "destination": "/api/chats/index" },
+    { "source": "/api/chats/:chatId/messages", "destination": "/api/chats/messages?chatId=:chatId" },
+    { "source": "/api/leaderboard", "destination": "/api/leaderboard/index" },
+    { "source": "/api/gratitude", "destination": "/api/gratitude/index" },
+    { "source": "/api/gratitude/:id/like", "destination": "/api/gratitude/like?id=:id" },
+    { "source": "/api/gratitude/:id/unlike", "destination": "/api/gratitude/unlike?id=:id" },
+    { "source": "/api/stories", "destination": "/api/stories/index" },
+    { "source": "/api/stories/:id/click", "destination": "/api/stories/click?id=:id" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

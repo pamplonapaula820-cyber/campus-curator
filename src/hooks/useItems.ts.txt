@@ -1,0 +1,100 @@
+import { useState, useEffect } from 'react';
+import { supabase } from '../lib/supabase';
+import { LostFoundItem } from '../types';
+
+// 数据库行 → 前端类型转换
+function rowToItem(row: any): LostFoundItem {
+  return {
+    id: row.id,
+    type: row.type,
+    title: row.title,
+    time: new Date(row.created_at).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+    location: row.location,
+    description: row.description,
+    category: row.category,
+    imageUrls: row.image_urls || [],
+    contactName: row.contact_name,
+    contactPhone: row.contact_phone,
+    agreeDisplayContact: row.agree_display_contact,
+    authorName: row.author_name,
+    authorMajor: row.author_major,
+    authorAvatar: row.author_avatar,
+    verified: row.verified,
+    points: row.points,
+    extraAvatars: row.extra_avatars || [],
+  };
+}
+
+export function useItems() {
+  const [items, setItems] = useState<LostFoundItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // 初始加载
+  useEffect(() => {
+    fetchItems();
+
+    // 实时监听新帖子
+    const channel = supabase
+      .channel('items_realtime')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'items' }, (payload) => {
+        setItems((prev) => [rowToItem(payload.new), ...prev]);
+      })
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
+  }, []);
+
+  const fetchItems = async () => {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from('items')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(50);
+
+    if (!error && data) {
+      setItems(data.map(rowToItem));
+    }
+    setLoading(false);
+  };
+
+  // 发布新帖
+  const publishItem = async (
+    newItem: Omit<LostFoundItem, 'id' | 'time'>,
+    authorId: string
+  ): Promise<boolean> => {
+    const { error } = await supabase.from('items').insert({
+      type: newItem.type,
+      title: newItem.title,
+      category: newItem.category,
+      location: newItem.location,
+      description: newItem.description,
+      image_urls: newItem.imageUrls,
+      contact_name: newItem.contactName,
+      contact_phone: newItem.contactPhone,
+      agree_display_contact: newItem.agreeDisplayContact,
+      author_id: authorId,
+      author_name: newItem.authorName,
+      author_major: newItem.authorMajor,
+      author_avatar: newItem.authorAvatar,
+      verified: newItem.verified,
+      points: newItem.points,
+    });
+
+    if (error) {
+      console.error('发帖失败:', error);
+      return false;
+    }
+
+    // 更新用户积分和发帖数
+    await supabase.rpc('increment_user_stats', {
+      user_id: authorId,
+      points_delta: 10,
+      published_delta: 1,
+    });
+
+    return true;
+  };
+
+  return { items, loading, publishItem, refetch: fetchItems };
+}
