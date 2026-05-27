@@ -1,11 +1,17 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { getSupabase } from '../_lib';
+import { createClient } from '@supabase/supabase-js';
+
+function getSupabase() {
+  return createClient(process.env.SUPABASE_URL || '', process.env.SUPABASE_ANON_KEY || '');
+}
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const supabase = getSupabase();
 
   if (req.method === 'GET') {
-    const { data: items, error } = await supabase.from('items').select(`*, users!author_username(display_name,major,avatar)`).order('created_at', { ascending: false });
+    const { data: items, error } = await supabase.from('items')
+      .select('*, users!author_username(display_name,major,avatar)')
+      .order('created_at', { ascending: false });
     if (error) return res.status(500).json({ error: error.message });
 
     return res.json((items || []).map((item: any) => {
@@ -38,7 +44,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const { data: user } = await supabase.from('users').select('published_count,points').eq('username', authorUsername).single();
     if (user) {
-      await supabase.from('users').update({ published_count: (user.published_count || 0) + 1, points: (user.points || 0) + 10 }).eq('username', authorUsername);
+      await supabase.from('users').update({
+        published_count: (user.published_count || 0) + 1,
+        points: (user.points || 0) + 10
+      }).eq('username', authorUsername);
     }
 
     const { data: ud } = await supabase.from('users').select('display_name,major,avatar').eq('username', authorUsername).single();

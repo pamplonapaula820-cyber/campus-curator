@@ -1,5 +1,21 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { getSupabase, BOT_USERNAMES, BOT_REPLIES_INIT, nowTime } from '../_lib';
+import { createClient } from '@supabase/supabase-js';
+
+function getSupabase() {
+  return createClient(process.env.SUPABASE_URL || '', process.env.SUPABASE_ANON_KEY || '');
+}
+
+const BOT_USERNAMES = ['li_muchen', 'wang_xiaoyi', 'zhang_xiaochen', 'chen_siyu', 'shiquzhe'];
+const BOT_REPLIES_INIT: Record<string, string> = {
+  li_muchen: '行！我把钥匙先放到学校失物招领办公室（行政楼 B-101），下午去取也行。',
+  wang_xiaoyi: '没关系，我就经常丢三落四。我放在三号窗口阿姨那或者你告诉我，下午给你送去。',
+  zhang_xiaochen: '太棒了！我下午第一节课下课就过去北门咖啡馆找你。真的万分感谢！',
+  chen_siyu: '太赞了，这下我不用再重新去配钥匙了，等下见！',
+  shiquzhe: '好的同学！那我们下午放学后约个时间碰面确认细节，可以吗？',
+};
+function nowTime() {
+  return new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+}
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const supabase = getSupabase();
@@ -61,10 +77,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     if (BOT_USERNAMES.includes(user2_username) && BOT_REPLIES_INIT[user2_username]) {
-      const botReply = BOT_REPLIES_INIT[user2_username];
       const t = nowTime();
-      await supabase.from('messages').insert([{ id: `msg-${Date.now() + 100}`, chat_id: chatId, sender_username: user2_username, text: botReply, timestamp: t }]);
-      await supabase.from('chats').update({ last_message_text: botReply, last_message_time: t }).eq('id', chatId);
+      await supabase.from('messages').insert([{ id: `msg-${Date.now() + 100}`, chat_id: chatId, sender_username: user2_username, text: BOT_REPLIES_INIT[user2_username], timestamp: t }]);
+      await supabase.from('chats').update({ last_message_text: BOT_REPLIES_INIT[user2_username], last_message_time: t }).eq('id', chatId);
     }
 
     return res.status(201).json({ id: chatId });

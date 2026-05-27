@@ -1,13 +1,17 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { getSupabase } from '../_lib';
+import { createClient } from '@supabase/supabase-js';
+
+function getSupabase() {
+  return createClient(process.env.SUPABASE_URL || '', process.env.SUPABASE_ANON_KEY || '');
+}
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
-  const { id: itemId } = req.query;
+  const supabase = getSupabase();
+  const { id: itemId } = req.query as { id: string };
   const { username } = req.body;
   if (!username) return res.status(400).json({ error: 'Username is required' });
 
-  const supabase = getSupabase();
   const { data: item } = await supabase.from('items').select('*').eq('id', itemId).maybeSingle();
   if (!item) return res.status(404).json({ error: 'Item not found' });
 

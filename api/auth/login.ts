@@ -1,5 +1,13 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { getSupabase, hashPassword } from '../_lib';
+import { createClient } from '@supabase/supabase-js';
+import crypto from 'crypto';
+
+function getSupabase() {
+  return createClient(process.env.SUPABASE_URL || '', process.env.SUPABASE_ANON_KEY || '');
+}
+function hashPassword(p: string) {
+  return crypto.createHash('sha256').update(p + 'campus_curator_salt').digest('hex');
+}
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
